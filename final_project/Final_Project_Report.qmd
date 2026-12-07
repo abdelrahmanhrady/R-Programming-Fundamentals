@@ -1,0 +1,76 @@
+---
+title: "GDP per Person and Life Expectancy in 2022"
+author: "Abdelrahman Rady (ahr5235)"
+format:
+  pdf:
+    toc: false
+    number-sections: false
+execute:
+  echo: false
+  message: false
+  warning: false
+---
+
+```{r}
+#| label: setup
+#| include: false
+source("Final_Project_Code.R", local = TRUE)
+```
+
+## Research question
+
+Across countries and territories in 2022, how was GDP per person related to life expectancy at birth? I wanted to see whether people in economies with more resources per person tended to live longer, and how large that difference was. GDP per person gives a broad measure of economic resources. It does not show how those resources are distributed or spent.
+
+## Data and preparation
+
+I downloaded two separate 2022 data extracts from the World Bank's World Development Indicators on December 6, 2026. Each row in an extract represents one economy or group for 2022. The two measures were:
+
+- [Life expectancy at birth, total (years)](https://data.worldbank.org/indicator/SP.DYN.LE00.IN). This estimates the years a newborn would live under that year's mortality patterns. The World Bank compiles it from the UN Population Division, national statistical offices, and Eurostat.
+- [GDP per capita, PPP (constant 2021 international dollars)](https://data.worldbank.org/indicator/NY.GDP.PCAP.PP.KD). This measures output per person and adjusts for differences in purchasing power. World Bank sources include the International Comparison Program and national accounts from the OECD, Eurostat, and IMF.
+
+Each raw extract had 266 rows and 10 columns. The economy codes and year were stored as text, and the indicator values were numeric. I checked the records against the [World Bank economy lookup](https://api.worldbank.org/v2/country?format=json&per_page=500) and removed 49 aggregate rows per file, including regions and income groups. Several groups had blank economy codes that looked like duplicates in the raw files. After filtering, each economy-year key appeared once per file.
+
+I joined the files by economy code and year. All 217 eligible rows matched, but 18 had no GDP value. Life expectancy was present in all 217 rows. None of the complete rows had nonpositive GDP or life expectancy outside 0 to 120 years. I kept 199 complete rows and looked more closely at one unusually low life-expectancy estimate during the model check.
+
+## What the data looked like
+
+```{r}
+#| label: fig-distributions
+#| fig-cap: "Distributions for the 199 economies used in the analysis."
+#| fig-width: 7
+#| fig-height: 2.7
+#| out-width: 95%
+plot_distributions()
+```
+
+Median life expectancy was 74.1 years, and the middle half ranged from 67.5 to 77.9 years. Median GDP per person was about 16,933 international dollars. The GDP histogram had a long right tail, so I used a log scale to show lower-GDP economies more clearly and to compare equal proportional changes in GDP.
+
+## Model and results
+
+```{r}
+#| label: fig-relationship
+#| fig-cap: "Life expectancy versus GDP per person in 2022. The red line is the fitted regression."
+#| fig-width: 7
+#| fig-height: 3.2
+#| out-width: 95%
+plot_relationship()
+```
+
+The scatterplot shows that higher-GDP economies generally had higher life expectancy, with more spread at the low end. I used a simple linear regression with life expectancy in years as the outcome and log base 2 GDP per person as the predictor. The log scale lets me describe the fitted difference for a doubling of GDP per person.
+
+A doubling of GDP per person was associated with a **`r sprintf("%.2f", coef(fit)["log_gdp"])`-year higher fitted life expectancy**. The usual 95% model interval was `r sprintf("%.2f", fit_ci[1])` to `r sprintf("%.2f", fit_ci[2])` years. The model explained about `r round(100 * fit_summary$r.squared)`% of the variation in life expectancy across the economies included.
+
+```{r}
+#| label: fig-diagnostics
+#| fig-cap: "Residuals versus fitted values (left) and normal Q-Q plot (right)."
+#| fig-width: 7
+#| fig-height: 2.7
+#| out-width: 95%
+plot_diagnostics()
+```
+
+The smoothed residuals stayed fairly close to zero, but the errors were more spread out at lower fitted values. The Q-Q plot also showed a large departure in the lower tail. The most influential row was the Central African Republic, which the [World Bank series](https://databank.worldbank.org/reports.aspx?country=ROU%2CCAF&series=SP.DYN.LE00.IN&source=2) listed at 18.8 years in 2022. I kept the published value in the main analysis. With that row removed, the estimate was still positive at `r sprintf("%.2f", coef(fit_without_one)["log_gdp"])` years per doubling. The line summarizes the overall pattern, and the uneven spread makes the usual interval approximate.
+
+## Conclusion
+
+Among the economies with both measurements in 2022, those with higher GDP per person tended to have higher life expectancy. The model estimated a difference of about four years per doubling of GDP per person. This is a comparison across economies in one year, so it cannot show that a rise in GDP would cause life expectancy to increase. Health care, education, and other factors could help explain the pattern. Each economy counted equally, and the 18 economies with missing GDP may differ from the ones included.
