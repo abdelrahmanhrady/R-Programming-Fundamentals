@@ -1,0 +1,346 @@
+<!DOCTYPE html>
+<html lang="">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes">
+<meta name="generator" content="litedown 1.0">
+<title>Homework 4</title>
+<style type="text/css">
+:root {
+  --accent: steelblue;
+  --muted-bg: #f8f8f8;
+  --border-color: #eee;
+  --rule-color: #666;
+}
+body {
+  font-family: sans-serif;
+  max-width: 50em;
+  margin: auto;
+  padding: 1em;
+  line-height: 1.5;
+  print-color-adjust: exact;
+  -webkit-print-color-adjust: exact;
+}
+.abstract, .footnotes, footer, #refs, div:has(> .caption) { font-size: .9em; }
+li li { font-size: .95em; }
+ul:has(li > input[type="checkbox"]) { list-style: none; padding-left: 1em; }
+*, :before, :after { box-sizing: border-box; }
+a { color: var(--accent); }
+pre, img { max-width: 100%; }
+pre {
+  white-space: pre-wrap; word-break: break-word;
+  code { display: block; padding: 1em; overflow-x: auto; }
+}
+:not(pre, th) > code, code[class], div > .caption { background: var(--muted-bg); }
+pre > code:is(:not([class]), .language-plain, .language-none, .plain), .box, .figure, .table { background: inherit; border: 1px solid var(--border-color); }
+pre > code {
+  &.message { border-color: #9eeaf9; }
+  &.warning { background: #fff3cd; border-color: #fff3cd; }
+  &.error { background: #f8d7da; border-color: #f8d7da; }
+}
+.fenced-chunk { border-left: 1px solid var(--rule-color); }
+.code-fence {
+  opacity: .4;
+  border: 1px dashed var(--rule-color);
+  border-left: 2px solid;
+  &:hover { opacity: inherit; }
+}
+.box, .figure, .table, table { margin: 1em auto; }
+div > .caption { padding: 1px 1em; }
+.figure { p:has(img, svg), pre:has(svg) { text-align: center; } }
+.flex-col { display: flex; justify-content: space-between; }
+table {
+  &:only-child:not(.table > *) { margin: auto; }
+  th, td { padding: 5px; font-variant-numeric: tabular-nums; }
+  &:not([class]) {
+    thead, tfoot, tr:nth-child(even) { background: var(--muted-bg); }
+    thead th { border-bottom: 1px solid #ddd; }
+    border-top: 1px solid var(--rule-color);
+    border-bottom: 1px solid var(--rule-color);
+  }
+}
+blockquote {
+  color: #666;
+  margin: 0;
+  padding: 1px 1em;
+  border-left: .5em solid var(--border-color);
+}
+hr, .footnotes::before { border: 1px dashed #ddd; }
+.frontmatter { text-align: center; }
+#TOC {
+  a { text-decoration: none; }
+  ul { list-style: none; padding-left: 1em; }
+  & > ul { padding: 0; columns: 18em; }
+  ul ul { border-left: 1px solid lightsteelblue; }
+}
+article h2 { border-bottom: 1px solid var(--rule-color); }
+.appendix ~ h2 { border-bottom-style: dashed; }
+.main-number::after { content: "."; }
+span[class^="ref-number-"] { font-weight: bold; }
+.ref-number-fig::after, .ref-number-tab::after { content: ":"; }
+.cross-ref-chp::before { content: "Chapter "; }
+.cross-ref-sec::before { content: "Section "; }
+.cross-ref-apd::before { content: "Appendix "; }
+.cross-ref-fig::before, .ref-number-fig::before { content: "Figure "; }
+.cross-ref-tab::before, .ref-number-tab::before { content: "Table "; }
+.cross-ref-eqn::before, .MathJax_ref:has(mjx-mtext > mjx-c + mjx-c)::before { content: "Equation "; }
+.abstract, #refs {
+  &::before { display: block; margin: 1em auto; font-weight: bold; }
+}
+.abstract::before { content: "Abstract"; text-align: center; }
+#refs::before { content: "Bibliography"; font-size: 1.5em; }
+.ref-paren-open::before { content: "("; }
+.ref-paren-close::after { content: ")"; }
+.ref-semicolon::after { content: "; "; }
+.ref-and::after { content: " and "; }
+.ref-et-al::after { content: " et al."; font-style: italic; }
+.footnote-ref a {
+  &::before { content: "["; }
+  &::after { content: "]"; }
+}
+section.footnotes {
+  margin-top: 2em;
+  &::before { content: ""; display: block; max-width: 20em; }
+}
+.fade {
+  background: repeating-linear-gradient(135deg, white, white 30px, #ddd 32px, #ddd 32px);
+  opacity: 0.6;
+}
+@media (prefers-color-scheme: dark) {
+  :is(html, img, video, iframe) {
+    &:not(.no-invert, .no-invert *), .no-invert:not(&) { filter: invert(1); }
+  }
+  body { background: #ededed; }
+}
+@media print {
+  body { max-width: 100%; }
+  tr, img { break-inside: avoid; }
+}
+@media only screen and (min-width: 62em) {
+  body:not(.pagesjs) pre:has(.line-numbers):not(:hover) { white-space: pre; }
+}
+</style>
+</head>
+<body>
+<header class="frontmatter">
+<div class="title"><h1>Homework 4</h1></div>
+
+
+
+</header>
+<main>
+<article class="">
+<pre><code class="language-r">library(caret)
+library(rpart)
+library(rpart.plot)
+library(randomForest)
+</code></pre>
+<h2 id="sec:question-1-decision-tree">Question 1. Decision tree</h2>
+<h3 id="sec:a-iris-data">(a) Iris data</h3>
+<pre><code class="language-r">flowers &lt;- datasets::iris
+head(flowers)
+</code></pre>
+<pre><code>##   Sepal.Length Sepal.Width Petal.Length Petal.Width Species
+## 1          5.1         3.5          1.4         0.2  setosa
+## 2          4.9         3.0          1.4         0.2  setosa
+## 3          4.7         3.2          1.3         0.2  setosa
+## 4          4.6         3.1          1.5         0.2  setosa
+## 5          5.0         3.6          1.4         0.2  setosa
+## 6          5.4         3.9          1.7         0.4  setosa
+</code></pre>
+<pre><code class="language-r">dim(flowers)
+</code></pre>
+<pre><code>## [1] 150   5
+</code></pre>
+<pre><code class="language-r">table(flowers$Species)
+</code></pre>
+<pre><code>## 
+##     setosa versicolor  virginica 
+##         50         50         50
+</code></pre>
+<h3 id="sec:b-training-and-test-sets">(b) Training and test sets</h3>
+<pre><code class="language-r"># Keep 80% of each species for training.
+set.seed(1400)
+train_rows &lt;- createDataPartition(
+  flowers$Species, p = 0.80, list = FALSE
+)
+train_data &lt;- flowers[train_rows, ]
+test_data &lt;- flowers[-train_rows, ]
+
+data.frame(training_rows = nrow(train_data),
+           test_rows = nrow(test_data))
+</code></pre>
+<pre><code>##   training_rows test_rows
+## 1           120        30
+</code></pre>
+<pre><code class="language-r">table(train_data$Species)
+</code></pre>
+<pre><code>## 
+##     setosa versicolor  virginica 
+##         40         40         40
+</code></pre>
+<pre><code class="language-r">table(test_data$Species)
+</code></pre>
+<pre><code>## 
+##     setosa versicolor  virginica 
+##         10         10         10
+</code></pre>
+<h3 id="sec:c-fit-the-tree">(c) Fit the tree</h3>
+<pre><code class="language-r">control &lt;- trainControl(method = &quot;none&quot;)
+
+set.seed(1401)
+tree_fit &lt;- train(
+  Species ~ ., data = train_data,
+  method = &quot;rpart&quot;,
+  trControl = control,
+  tuneGrid = data.frame(cp = 0.01)
+)
+tree_fit
+</code></pre>
+<pre><code>## CART 
+## 
+## 120 samples
+##   4 predictor
+##   3 classes: 'setosa', 'versicolor', 'virginica' 
+## 
+## No pre-processing
+## Resampling: None
+</code></pre>
+<pre><code class="language-r">rpart.plot(tree_fit$finalModel, extra = 0)
+</code></pre>
+<p><img src="data:image/png;base64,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" alt="plot of chunk unnamed-chunk-3" /></p>
+<h3 id="sec:d-test-predictions">(d) Test predictions</h3>
+<pre><code class="language-r">tree_pred &lt;- predict(tree_fit, newdata = test_data)
+tree_results &lt;- data.frame(
+  observed = test_data$Species,
+  predicted = tree_pred
+)
+head(tree_results)
+</code></pre>
+<pre><code>##   observed predicted
+## 1   setosa    setosa
+## 2   setosa    setosa
+## 3   setosa    setosa
+## 4   setosa    setosa
+## 5   setosa    setosa
+## 6   setosa    setosa
+</code></pre>
+<pre><code class="language-r">length(tree_pred)
+</code></pre>
+<pre><code>## [1] 30
+</code></pre>
+<h3 id="sec:e-confusion-matrix">(e) Confusion matrix</h3>
+<pre><code class="language-r">tree_cm &lt;- confusionMatrix(
+  data = tree_pred,
+  reference = test_data$Species
+)
+tree_cm$table
+</code></pre>
+<pre><code>##             Reference
+## Prediction   setosa versicolor virginica
+##   setosa         10          0         0
+##   versicolor      0         10         2
+##   virginica       0          0         8
+</code></pre>
+<h3 id="sec:f-first-split">(f) First split</h3>
+<p>The first split is on petal length at 2.35 cm. The end box for flowers below that cutoff predicts setosa.</p>
+<h2 id="sec:question-2-random-forest">Question 2. Random forest</h2>
+<h3 id="sec:a-fit-the-three-forests">(a) Fit the three forests</h3>
+<pre><code class="language-r"># Reset the seed so each fit starts the same way.
+set.seed(1402)
+forest_25 &lt;- train(
+  Species ~ ., data = train_data, method = &quot;rf&quot;,
+  trControl = control, tuneGrid = data.frame(mtry = 2),
+  ntree = 25, importance = TRUE
+)
+
+set.seed(1402)
+forest_100 &lt;- train(
+  Species ~ ., data = train_data, method = &quot;rf&quot;,
+  trControl = control, tuneGrid = data.frame(mtry = 2),
+  ntree = 100, importance = TRUE
+)
+
+set.seed(1402)
+forest_500 &lt;- train(
+  Species ~ ., data = train_data, method = &quot;rf&quot;,
+  trControl = control, tuneGrid = data.frame(mtry = 2),
+  ntree = 500, importance = TRUE
+)
+forest_500
+</code></pre>
+<pre><code>## Random Forest 
+## 
+## 120 samples
+##   4 predictor
+##   3 classes: 'setosa', 'versicolor', 'virginica' 
+## 
+## No pre-processing
+## Resampling: None
+</code></pre>
+<h3 id="sec:b-compare-final-oob-errors">(b) Compare final OOB errors</h3>
+<pre><code class="language-r"># Take the OOB error from the last tree in each fit.
+forest_comparison &lt;- data.frame(
+  trees = c(25, 100, 500),
+  oob_error = c(
+    forest_25$finalModel$err.rate[25, &quot;OOB&quot;],
+    forest_100$finalModel$err.rate[100, &quot;OOB&quot;],
+    forest_500$finalModel$err.rate[500, &quot;OOB&quot;]
+  )
+)
+
+ggplot(forest_comparison, aes(trees, oob_error)) +
+  geom_line() + geom_point(size = 3) +
+  scale_x_continuous(breaks = c(25, 100, 500)) +
+  scale_y_continuous(limits = c(0, NA)) +
+  labs(x = &quot;Number of trees&quot;, y = &quot;OOB error (proportion)&quot;,
+       title = &quot;Three random forests: same data and mtry&quot;) +
+  theme_bw()
+</code></pre>
+<p><img src="data:image/png;base64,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" alt="plot of chunk unnamed-chunk-7" /></p>
+<h3 id="sec:c-what-the-comparison-shows">(c) What the comparison shows</h3>
+<p>All three forests tie for the lowest OOB error at 5%. The error stays the same as the number of trees increases.</p>
+<h3 id="sec:d-oob-error-as-trees-are-added">(d) OOB error as trees are added</h3>
+<pre><code class="language-r">oob_curve &lt;- data.frame(
+  trees = 1:500,
+  oob_error = forest_500$finalModel$err.rate[, &quot;OOB&quot;]
+)
+
+ggplot(oob_curve, aes(trees, oob_error)) +
+  geom_line() +
+  scale_y_continuous(limits = c(0, NA)) +
+  labs(x = &quot;Number of trees used so far&quot;,
+       y = &quot;OOB error (proportion)&quot;,
+       title = &quot;OOB error as the 500-tree forest grows&quot;) +
+  theme_bw()
+</code></pre>
+<p><img src="data:image/png;base64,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" alt="plot of chunk unnamed-chunk-8" /></p>
+<p>The error moves around more in the first 100 trees. From about 100 to 500 trees, it stays close to 5%.</p>
+<h3 id="sec:e-variable-importance">(e) Variable importance</h3>
+<pre><code class="language-r">forest_importance &lt;- varImp(forest_500)
+plot(forest_importance)
+</code></pre>
+<p><img src="data:image/png;base64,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" alt="plot of chunk unnamed-chunk-9" /></p>
+<p>Petal width and petal length have the largest scores. Petal width has the highest score overall.</p>
+<h3 id="sec:f-test-predictions-and-confusion-matrix">(f) Test predictions and confusion matrix</h3>
+<pre><code class="language-r">forest_pred &lt;- predict(forest_500, newdata = test_data)
+length(forest_pred)
+</code></pre>
+<pre><code>## [1] 30
+</code></pre>
+<pre><code class="language-r">forest_cm &lt;- confusionMatrix(
+  data = forest_pred, reference = test_data$Species
+)
+forest_cm$table
+</code></pre>
+<pre><code>##             Reference
+## Prediction   setosa versicolor virginica
+##   setosa         10          0         0
+##   versicolor      0         10         2
+##   virginica       0          0         8
+</code></pre>
+
+</article>
+</main>
+</body>
+</html>
